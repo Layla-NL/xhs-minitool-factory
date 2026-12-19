@@ -1,0 +1,44 @@
+# 04 · 开发
+
+- **进站条件**：`stage = "build"`，内容 JSON 和模拟通过。
+- **产物**：`tools/<slug>/src/`；`tools/<slug>/dist/<slug>-v<版本>.zip`（不入库）；冒烟截图 `tools/<slug>/dist/smoke/`。
+
+## 起步
+
+测试类：在仓库根目录执行
+
+```sh
+cp -R examples/life-receipt-2026/src examples/life-receipt-2026/content tools/<slug>/
+```
+
+然后换内容（`content/*.json`，改完跑 `simulate.js --write`）和皮肤（`src/index.html` 的样式、`src/render.js` 的画法），把落款换成 `factory.local.json` 里的 `issuer`。`simulate.js`、`smoke-test.mjs` 里如果写死了示例的路径或字段名，一并改掉。其他品类：按 `minitool-zip-builder` Skill 的规范从 `index.html` 写起，端能力用 `shared/lib/xhs.js`。
+
+## 规则
+
+- 单入口 `index.html`，CSS 可内联，脚本用 `<script src="./x.js" defer>`；**不要内联脚本**。
+- ES2017 语法、Chrome 61 能跑（不用可选链 `?.`、空值合并 `??`、顶层 await 等）。
+- 不联网、不外链、不用 `localStorage`、不用剪贴板、不放音频文件（音效用 WebAudio 合成）。
+- 首屏就是第一题 / 第一步，不要「开始」按钮前的长介绍；首屏一句话说清玩完能得到什么。
+- 结果图用 Canvas 画，3:4 分享卡 + 可选完整长图；提供「保存到相册」按钮。
+- 存档用容器 Storage，失败不回退 `localStorage`。
+
+## 三道自检（每次改完都跑）
+
+```sh
+node tools/<slug>/content/simulate.js --write                  # 如果改了内容
+shared/scripts/pack.sh tools/<slug> 0.1.0                       # 组装 → 静态检查 → 官方 Skill 审计 → 打包 → ZIP 自检
+node shared/scripts/smoke.mjs tools/<slug>/dist/build tools/<slug>/dist/smoke tools/<slug>/content/smoke-test.mjs
+```
+
+- 所有命令在**仓库根目录**执行；`pack.sh` 的参数是**工具目录路径**（`tools/<slug>`），不是 slug。
+- `check.mjs` 发现模板占位符（「你的小红书号」等）会报错：先把落款换成用户的小红书号。
+- `smoke.mjs` 在 320×568 / 360×740 / 375×667 / 390×844 四个视口跑你写的流程，带一个模拟的 `window.xhs`，检查报错和外网请求，并截图。截图要**自己看一遍**：小屏首屏有没有被挡、结果卡有没有溢出。
+
+## 验收
+
+- `check.mjs` 0 错误；官方审计 PASS；ZIP 根目录有 `index.html`、≤10 MiB
+- 冒烟全部 PASS，截图看过
+
+## 出站
+
+`stage = "first-playable"`，`version.code` 写当前版本号，commit。

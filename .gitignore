@@ -1,0 +1,13 @@
+.DS_Store
+__MACOSX/
+node_modules/
+tools/*/dist/
+examples/*/dist/
+*.zip
+.tmp/
+shared/scripts/.tools/node_modules/
+shared/scripts/.tools/package-lock.json
+factory.local.json
+docs/official-snapshot/
+tools/*/.ops/
+examples/*/.ops/

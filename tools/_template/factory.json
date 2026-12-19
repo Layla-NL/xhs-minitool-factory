@@ -1,0 +1,15 @@
+{
+  "slug": "your-tool-slug",
+  "name": "工具名（≤14 字）",
+  "genre": "quiz",
+  "stage": "design",
+  "version": { "code": "0.1.0", "app": "1.0.0" },
+  "gates": {
+    "proposal": { "passed": false, "at": null, "evidence": null },
+    "first-playable": { "passed": false, "at": null, "evidence": null },
+    "blind-test": { "rounds": 0, "stopped": null },
+    "preview": { "passed": false, "at": null, "evidence": null }
+  },
+  "release": { "status": null, "submittedAt": null },
+  "next": "按 pipeline/03-design.md 写设计稿"
+}
