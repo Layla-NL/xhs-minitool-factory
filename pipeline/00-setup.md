@@ -24,6 +24,8 @@
 
 照口令执行即可。口令里的安全要求要遵守：下载到临时目录、检查 ZIP 路径安全（拒绝绝对路径、`..`、软链接，忽略 `__MACOSX` / `._*`）、装到当前 Agent 的用户级技能目录、装完用 Agent 自己的技能发现机制验证、用进程级临时 npm prefix 跑 `ensure-cli.mjs`（`status` 为 `current` / `installed` / `updated` 才算成功）。
 
+> 注意：macOS 会定期清理 `/tmp`，装在那里的 CLI 过几天会只剩半截（报 `ERR_MODULE_NOT_FOUND`）。验证完以后，日常使用改装到一个持久目录（例如 `~/Library/Application Support/redapp-cli/npm-prefix`）：`NPM_CONFIG_PREFIX=<该目录> node <SKILL_DIR>/scripts/ensure-cli.mjs`，用前把 `<该目录>/bin` 加进 PATH。登录状态不受影响。
+
 > **口令以平台当次给的为准**，不要沿用别人存下来的旧口令：Skill 版本会更新，口令里的下载地址也会变。
 
 ### B. 官方文档的通用安装
