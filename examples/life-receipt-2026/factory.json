@@ -3,13 +3,35 @@
   "name": "2026 人生小票",
   "genre": "quiz",
   "stage": "after-launch",
-  "version": { "code": "0.3.3", "app": "1.0.0" },
-  "gates": {
-    "proposal": { "passed": true, "at": "2026-12-19", "evidence": "负责人选定选题 A" },
-    "first-playable": { "passed": true, "at": "2026-12-19", "evidence": "负责人体验后提出修改，改完定版" },
-    "blind-test": { "rounds": 3, "stopped": "负责人叫停：每轮都有三条新建议，收益递减" },
-    "preview": { "passed": true, "at": "2026-12-19", "evidence": "负责人扫码后回复可以用、要求提审" }
+  "version": {
+    "code": "0.3.3",
+    "app": "1.0.0"
   },
-  "release": { "status": 1, "submittedAt": "2026-12-19" },
+  "gates": {
+    "proposal": {
+      "passed": true,
+      "at": "2026-12-19",
+      "evidence": "负责人选定选题 A"
+    },
+    "first-playable": {
+      "passed": true,
+      "at": "2026-12-19",
+      "evidence": "负责人体验后提出修改，改完定版"
+    },
+    "blind-test": {
+      "rounds": 3,
+      "stopped": "负责人叫停：每轮都有三条新建议，收益递减"
+    },
+    "preview": {
+      "passed": true,
+      "at": "2026-12-19",
+      "evidence": "负责人扫码后回复可以用、要求提审"
+    }
+  },
+  "release": {
+    "status": 2,
+    "submittedAt": "2026-12-19",
+    "approvedAt": "2026-12-20"
+  },
   "next": "示例工程：复制它起步，不要原样上架"
 }
