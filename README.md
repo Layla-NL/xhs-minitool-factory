@@ -55,6 +55,7 @@ playbooks/
   result-honesty.md       结果诚实：不编数字、结论要能从答案推出（三轮盲测换来的）
   blind-test.md           盲测提示词：让一个什么都不知道的 AI 去玩
   note-writing.md         笔记标题 / 正文 / 话题 / 配图顺序
+  character-assets.md     虚拟角色资产：人设框架、出图和声音流程、角色之间怎么错开
 platform/
   spec-checklist.md       容器规范清单
   facts.md                会过期的平台事实（激励、权限、类目），每条带核实日期
