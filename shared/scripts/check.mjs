@@ -16,7 +16,8 @@ if (!root || !fs.existsSync(root)) {
   process.exit(2);
 }
 
-const ALLOWED = new Set(['.html', '.css', '.js', '.json', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.woff', '.woff2']);
+// .mp3 / .m4a：2026-12-21 真机实测包内音频能上传、过预览检测、iOS 能播（data:/blob: 被 CSP 拦）
+const ALLOWED = new Set(['.html', '.css', '.js', '.json', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.woff', '.woff2', '.mp3', '.m4a']);
 const errors = [];
 const warns = [];
 const ok = [];
