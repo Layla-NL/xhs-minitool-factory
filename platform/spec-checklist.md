@@ -19,7 +19,7 @@
 - [ ] ZIP 非空、**≤ 10 MiB**；解压后 **≤ 30 MiB**；条目 **≤ 2000**
 - [ ] 性能目标：ZIP **≤ 2 MiB**（我们的内部目标：≤ 500 KB）
 - [ ] 文件类型白名单：`.html .css .js .json .png .jpg .jpeg .gif .webp .svg .woff .woff2`
-  - ⚠️ **没有音频格式**（mp3/ogg/wav 不在白名单）→ 音效用 WebAudio 合成，或经验证后再考虑 data: URI
+  - 🔊 **音频**：官网白名单没列，但实测（2026-12-21，iPhone，小红书 9.58）包内 `.mp3` / `.m4a` 能上传、能过预览检测、能播（`<audio src="./audio/x.mp3">` 或 Web Audio 解码都行）。**`data:` / `blob:` 音频地址被容器 CSP（media-src）拦**，不要用。安卓未测。
 - [ ] 不含源码、source map、构建配置、`node_modules`、`.git`、`.DS_Store`、`__MACOSX`
 - [ ] 无绝对路径、无 `..` 路径段、无符号链接、无重复条目；文件名大小写与引用一致
 - [ ] 自检命令：`wc -c` / `unzip -l` / `unzip -t` / `unzip -Z1`；Skill 审计脚本 `audit_artifact.mjs`
