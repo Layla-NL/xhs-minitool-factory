@@ -60,7 +60,7 @@
 | --- | --- | --- |
 | `getLaunchOptions` | — | 取 `miniToolEnv.buildVersion`（末 3 位为编译号，`9462004` = 9.46.2） |
 | `setStorage/getStorage/...` | 9.46 | 单 key ≤ 1 MB，总 ≤ 10 MB；data 必须 JSON 字符串；iOS 不存在的 key 返回 `""` |
-| `saveImageToPhotosAlbum` | 9.42 | `filePath` = `data:` 或 `writeTempFile` 路径；须用户点击触发 |
+| `saveImageToPhotosAlbum` | 9.42 | `filePath` = `data:` 或 `writeTempFile` 路径；须用户点击触发，**且调用要直接写在 click/tap 回调里**（见下） |
 | `writeTempFile` | — | 大 base64 → 临时文件路径 |
 | `postNote` | — | 唤起发笔记页，标题 ≤20 字、正文 ≤1000 字、1–18 图 |
 | **`interactionOpenApi`** | 9.49 | **带图片+文字草稿直接打开评论编辑器**（会先关闭小工具）；`miniToolSnapshotInfo` ≤2KB，用户从评论区再打开工具时可读回 → 可做"点开别人的结果" |
@@ -102,3 +102,21 @@
 | 日期 | 变化 |
 | --- | --- |
 | 2026-12-19 | 首次建档，快照 54 篇文档 |
+
+## 服务端安全检测：相册写入要写在点击回调里（JS-MEDIA-001，2026-12-21 起）
+
+上传后生成预览 / 送审时，平台会扫代码包。`saveImageToPhotosAlbum` 的调用如果不在 `click` / `tap` 等用户手势回调**里面**（比如封装在一个公共函数里，再由点击回调间接调用），会被判 `JS-MEDIA-001[CRITICAL]: JavaScript 无用户手势写入系统相册`，预览和送审都直接拒收。以前过审的包重新上传也会被拒，说明是新加的规则。
+
+写法：`shared/lib/xhs.js` 只提供 `XHS.albumTarget(dataUrl)`（版本判断 + 写临时文件，返回 `{ api, filePath }` 或 `null`），页面在保存按钮的回调里直接调用：
+
+```js
+el.save.addEventListener('click', async function () {
+  var img = getImage();
+  var t = await X.albumTarget(img);
+  if (!t) return previewSheet(img);            // 当前环境不能直接存
+  await t.api.saveImageToPhotosAlbum({ filePath: t.filePath });
+});
+```
+
+回调前面有 `await`（等按钮重绘、写临时文件）不影响通过。本地的 `pack.sh` / 官方 Skill 审计都查不出这一条，只有上传后请求预览才知道：**送审前先跑一次 `redapp preview`**。
+

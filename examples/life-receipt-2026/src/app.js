@@ -489,24 +489,31 @@
   }
 
   var acting = false;
-  async function onSave(long) {
-    if (acting || !state.model) return;
-    acting = true;
-    var btn = long ? el.long : el.save;
-    pressing(btn, true, '正在出图…');
-    try {
-      await new Promise(function (r) { setTimeout(r, 30); }); // 让按钮状态先绘制
-      var img = long ? getLongImage() : getImage();
-      var r = await X.saveImage(img);
-      if (r.ok) { toast('已保存到相册'); X.vibrate('medium'); }
-      else if (r.reason === 'unavailable') previewSheet(img, long ? '当前环境不支持直接保存 · 长票可上下滑动查看' : '当前环境不支持直接保存，可以截图保存这张小票', long);
-      else toast('保存没成功，请检查相册权限后再试');
-    } catch (e) {
-      toast('出图失败，请重试');
-    } finally {
-      pressing(btn, false);
-      acting = false;
-    }
+  // 存相册：写入相册那一下必须直接写在 click 回调里（服务端安全检测 JS-MEDIA-001），所以没有包成函数
+  function bindSave(btn, long) {
+    btn.addEventListener('click', async function () {
+      if (acting || !state.model) return;
+      acting = true;
+      pressing(btn, true, '正在出图…');
+      var img = null;
+      try {
+        await new Promise(function (r) { setTimeout(r, 30); }); // 让按钮状态先绘制
+        img = long ? getLongImage() : getImage();
+        var t = await X.albumTarget(img);
+        if (!t) {
+          previewSheet(img, long ? '当前环境不支持直接保存 · 长票可上下滑动查看' : '当前环境不支持直接保存，可以截图保存这张小票', long);
+        } else {
+          await t.api.saveImageToPhotosAlbum({ filePath: t.filePath });
+          toast('已保存到相册');
+          X.vibrate('medium');
+        }
+      } catch (e) {
+        toast(img ? '保存没成功，请检查相册权限后再试' : '出图失败，请重试');
+      } finally {
+        pressing(btn, false);
+        acting = false;
+      }
+    });
   }
 
   async function onComment() {
@@ -556,8 +563,8 @@
     });
     el.back.addEventListener('click', undo);
     el.again.addEventListener('click', onAgain);
-    el.save.addEventListener('click', function () { onSave(false); });
-    el.long.addEventListener('click', function () { onSave(true); });
+    bindSave(el.save, false);
+    bindSave(el.long, true);
     el.comment.addEventListener('click', onComment);
     el.share.addEventListener('click', onShare);
     el.last.addEventListener('click', function () {

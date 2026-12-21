@@ -113,17 +113,15 @@
     }
   }
 
-  // 返回 { ok, reason }；必须由用户点击触发
-  async function saveImage(dataUrl) {
+  // 存相册只在这里备好 { api, filePath }，真正写入相册的那次调用要写在页面的
+  // click 回调里：服务端安全检测（JS-MEDIA-001，2026-12-21 起）只认写在 click/tap 回调里的相册写入，
+  // 封装进这里再由回调间接调用会被判「无用户手势写入系统相册」，预览和送审都过不了。
+  // 返回 null = 当前环境不能直接存。
+  async function albumTarget(dataUrl) {
     var m = await need(MIN.saveImage, ['saveImageToPhotosAlbum']);
-    if (!m) return { ok: false, reason: 'unavailable' };
+    if (!m) return null;
     var path = (await toTempFile(m, dataUrl)) || dataUrl;
-    try {
-      await m.saveImageToPhotosAlbum({ filePath: path });
-      return { ok: true };
-    } catch (e) {
-      return { ok: false, reason: 'fail', errMsg: e && e.errMsg };
-    }
+    return { api: m, filePath: path };
   }
 
   // 带图片与文字草稿打开评论编辑器（容器会先关闭小工具）
@@ -215,7 +213,7 @@
     getLaunchOptions: getLaunchOptions,
     storageGet: storageGet,
     storageSet: storageSet,
-    saveImage: saveImage,
+    albumTarget: albumTarget,
     postComment: postComment,
     readSnapshot: readSnapshot,
     shareCard: shareCard,
