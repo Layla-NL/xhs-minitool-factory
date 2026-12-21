@@ -64,6 +64,8 @@ redapp submit  --source thirdAgent --file submit.json  --dry-run --agent      # 
 - `preview.json` 只收 `appName` / `iconFileId` / `version` / `pkgFileId` / `md5`，**不能带权限**。用到「用户头像和昵称」（排行榜）这类权限的工具，预览里调用会报未授权，不代表正式版不行；权限只在 `submit.json` 的 `authorizations` 里勾。
 - **每次预览都是新的临时 appId**，同名重新预览也一样。预览里没法验证「更新一版后用户存档还在不在」。
 - 包里超过 200 个文件，预览直接拒收（见 `04-build`）。
+- 预览返回的 `previewUrl` 形如 `xhsdiscover://miniTool/<appId>_develop?xhsMpScreenMode=full`，在装了小红书的手机上直接打开这个链接就能进预览，不用扫码；能远程操控手机的工具（如 iOS 自动化）可以用它自己跑真机自测。链接后面加的参数进不了 `launchOptions`。
+- 预览里 `navigateToMiniTool` 方法存在但跳不出去（跳预览 30101、跳已上线工具 15201），不要指望在预览里验证工具间跳转。
 
 ## 4. 找用户 ⛳
 
