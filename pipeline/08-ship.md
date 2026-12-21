@@ -59,6 +59,12 @@ redapp preview --source thirdAgent --file preview.json --confirm "<planHash>" --
 redapp submit  --source thirdAgent --file submit.json  --dry-run --agent      # 先预演，确认表单没问题
 ```
 
+预览的几个限制（2026-12 实测）：
+
+- `preview.json` 只收 `appName` / `iconFileId` / `version` / `pkgFileId` / `md5`，**不能带权限**。用到「用户头像和昵称」（排行榜）这类权限的工具，预览里调用会报未授权，不代表正式版不行；权限只在 `submit.json` 的 `authorizations` 里勾。
+- **每次预览都是新的临时 appId**，同名重新预览也一样。预览里没法验证「更新一版后用户存档还在不在」。
+- 包里超过 200 个文件，预览直接拒收（见 `04-build`）。
+
 ## 4. 找用户 ⛳
 
 发：二维码图片 + 送审摘要（名称、简介、类目、权限、版本、图标和封面缩略图）+「用小红书 App 扫码玩一遍，没问题请回复『预览通过，可以送审』」。
